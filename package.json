@@ -1,0 +1,32 @@
+{
+  "name": "fitraven-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end test automation for FitRaven (Next.js PWA): Playwright + TypeScript",
+  "scripts": {
+    "pretest": "bddgen",
+    "test": "playwright test",
+    "test:bdd": "bddgen && playwright test --project=bdd",
+    "test:e2e": "playwright test --project=desktop-chrome --project=mobile-chrome",
+    "test:api": "playwright test --project=api",
+    "test:a11y": "playwright test tests/a11y --project=desktop-chrome",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:headed": "playwright test --project=desktop-chrome --headed",
+    "test:ui": "bddgen && playwright test --ui",
+    "report": "playwright show-report",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.0.0",
+    "dotenv": "^17.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "playwright-bdd": "^9.2.1",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.75.0"
+  }
+}
