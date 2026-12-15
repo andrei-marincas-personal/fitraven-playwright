@@ -9,18 +9,19 @@ app in production (Next.js PWA on Cloudflare). Written in **Playwright + TypeScr
 **[Test strategy](docs/TEST_STRATEGY.md)** · **[Bug reports](docs/bug-reports/)**
 
 ## Highlights
-- **60+ tests** across E2E, API and accessibility, on desktop Chrome, Android (Pixel 7) and iPhone (WebKit)
+- **58 tests** across E2E, API and accessibility, which make **100+ runs** in CI on desktop Chrome, Android (Pixel 7) and iPhone (WebKit)
 - **Page Object Model** with custom fixtures and role-based locators
 - **BDD / Gherkin** scenarios ([tests/bdd/login.feature](tests/bdd/login.feature)) with `playwright-bdd`, sharing the same page objects
 - **API testing** of validation, sessions and a CSRF (same-origin) check
 - **Network mocking** (`page.route`) to test success and error states without side effects in production
 - **Accessibility** scans with axe-core against WCAG 2.1 AA. The first run found a real defect: [BUG-001](docs/bug-reports/BUG-001-cookbook-label-contrast.md)
-- **CI on GitHub Actions**: every push, every pull request, a daily production smoke run, and the report published to GitHub Pages
+- **CI on GitHub Actions**: every push to `main` and every pull request, on demand against any environment, with the report published to GitHub Pages
 - **Authenticated journeys** that log in once and reuse the session (`storageState`), with every write request blocked
+- **Static checks**: ESLint (`eslint-plugin-playwright`, no floating promises) and strict TypeScript, both enforced in CI
 - **Production-safe**: a dedicated test account, no real emails, few real failed logins
 
 ## Tech stack
-Playwright · TypeScript · playwright-bdd (Gherkin) · axe-core · GitHub Actions · GitHub Pages
+Playwright · TypeScript · playwright-bdd (Gherkin) · axe-core · ESLint · GitHub Actions · GitHub Pages
 
 ## Project structure
 ```
@@ -52,6 +53,8 @@ npm run test:bdd            # Gherkin scenarios only
 npm run test:a11y           # accessibility scan
 npm run test:ui             # Playwright UI mode
 npm run report              # open the last HTML report
+npm run lint                # ESLint
+npm run typecheck           # TypeScript
 ```
 
 ## Example: a Gherkin scenario

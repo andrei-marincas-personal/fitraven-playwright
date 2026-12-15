@@ -11,7 +11,6 @@ an external client would. It does not depend on the application's source code.
 - Catch regressions in the critical public journeys before users do.
 - Verify that the API enforces its contracts and security rules (validation, same-origin checks).
 - Track accessibility against WCAG 2.1 AA.
-- Monitor production daily with a smoke run.
 
 ## 3. Scope
 
@@ -80,7 +79,6 @@ The suite runs against production, so every test must leave no trace:
 ## 6. CI/CD
 GitHub Actions (`.github/workflows/e2e.yml`) runs:
 - on every push and pull request,
-- **daily at 06:00 UTC** as production monitoring,
 - on demand against any URL (`workflow_dispatch`).
 
 Failures keep a trace, a screenshot and a video. The HTML report is published to GitHub Pages.

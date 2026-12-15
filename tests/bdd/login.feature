@@ -17,6 +17,7 @@ Feature: Login
     And I stay on the login page
 
   Scenario: Wrong credentials show a generic error
+    Given the sign-in service responds with status 401 and the error "Invalid email or password."
     When I log in with an unknown email and the password "WrongPassword123!"
     Then I see the error "Invalid email or password."
     And I stay on the login page
