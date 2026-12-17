@@ -99,6 +99,7 @@ and appear as annotations in the HTML report.
 | Testing production can trigger rate limits | Few real failing requests; mock the rest. |
 | Third-party scripts (Turnstile, analytics) slow pages down | Avoid `networkidle`; wait for specific UI states. |
 | Flaky network in CI | 2 retries in CI, trace on the first retry. |
+| Bot protection blocks the CI browsers | Each run allows its own runner's IP in Cloudflare and removes it at the end; protection stays on for everyone else. |
 
 ## 10. Roadmap
 - Role-based access checks with a second test account (client and coach).

@@ -31,8 +31,39 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # Cloudflare challenges browsers that run in data centres. Only this runner's IP is let through, and only during the run.
+      - name: Allow this runner through Cloudflare
+        id: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN is not set, so Cloudflare may block the browser tests."
+            exit 0
+          fi
+          ip=$(curl -sS --fail https://www.cloudflare.com/cdn-cgi/trace | sed -n 's/^ip=//p')
+          response=$(curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/$CLOUDFLARE_ZONE_ID/firewall/access_rules/rules" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+            --data "{\"mode\":\"whitelist\",\"configuration\":{\"target\":\"ip\",\"value\":\"$ip\"},\"notes\":\"Playwright CI run $GITHUB_RUN_ID\"}")
+          rule_id=$(jq -r '.result.id // empty' <<< "$response")
+          if [ -z "$rule_id" ]; then
+            echo "::error::Cloudflare did not create the rule: $(jq -c '.errors' <<< "$response")"
+            exit 1
+          fi
+          echo "rule_id=$rule_id" >> "$GITHUB_OUTPUT"
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test # generates the Gherkin tests (bddgen), then runs every project
+      - name: Remove this runner from Cloudflare
+        if: ${{ always() && steps.cloudflare.outputs.rule_id }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          RULE_ID: ${{ steps.cloudflare.outputs.rule_id }}
+        run: |
+          curl -sS --fail --retry 3 -o /dev/null -X DELETE \
+            "https://api.cloudflare.com/client/v4/zones/$CLOUDFLARE_ZONE_ID/firewall/access_rules/rules/$RULE_ID" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
