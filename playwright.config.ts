@@ -42,6 +42,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: isCI ? 'retain-on-failure' : 'off',
     locale: 'en-GB',
+    // Requests that pass through the PWA's service worker skip `page.route` in WebKit, so mocked
+    // calls would reach the real server. The read-only guard of the authenticated tests needs this too.
+    serviceWorkers: 'block',
   },
   projects: [
     {
@@ -83,8 +86,6 @@ export default defineConfig({
               ...chromeChannel,
               ...noRecordings,
               storageState: clientAuthFile,
-              // Requests made by the PWA's service worker would bypass the read-only guard.
-              serviceWorkers: 'block' as const,
             },
           },
         ]
